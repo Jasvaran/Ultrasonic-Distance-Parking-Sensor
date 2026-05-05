@@ -2,8 +2,13 @@
 const int trigPin = 9;
 const int echoPin = 10;
 
+const int greenLED = 2;
+
 long duration;
 float distanceCm;
+
+// forward declaration to ensure function is visible before use
+float getDistance();
 
 void setup() {
   // put your setup code here, to run once:
@@ -11,11 +16,32 @@ void setup() {
 
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
+
+  pinMode(greenLED, OUTPUT);
   
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
+
+  distanceCm = getDistance();
+
+  Serial.print("Distance: ");
+  Serial.print(distanceCm);
+  Serial.println(" cm");
+
+  if (distanceCm > 30) {
+    digitalWrite(greenLED, HIGH);
+  } else {
+    digitalWrite(greenLED, LOW);
+  }
+  
+  delay(200);
+
+}
+
+float getDistance() {
+  
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
 
@@ -25,12 +51,6 @@ void loop() {
 
   duration = pulseIn(echoPin, HIGH);
 
-  distanceCm = duration * 0.0343 / 2;
-
-  Serial.print("Distance: ");
-  Serial.print(distanceCm);
-  Serial.println(" cm");
-
-  delay(500);
-
+  float distance = duration * 0.0343 / 2;
+  return distance;
 }

@@ -15,6 +15,8 @@ Right now, this repository contains the initial sensor test firmware that reads 
 
 - Arduino Uno
 - HC-SR04 Ultrasonic Sensor
+- 1x Green LED
+- 1x 220Ω resistor (recommended for LED)
 - Jumper wires
 - USB cable
 
@@ -24,28 +26,79 @@ Current pin mapping in code:
 
 - `trigPin` → Arduino digital pin `9`
 - `echoPin` → Arduino digital pin `10`
+- `greenLED` → Arduino digital pin `2`
 
-Typical HC-SR04 wiring:
+HC-SR04 wiring:
 
 - VCC → 5V
 - GND → GND
 - TRIG → D9
 - ECHO → D10
 
+Green LED wiring (distance indicator):
+
+- D2 → 220Ω resistor → LED anode (+)
+- LED cathode (-) → GND
+
+Behavior in current code:
+
+- LED turns **ON** when distance is greater than `30 cm`
+- LED turns **OFF** when distance is `30 cm` or less
+
 ### Wiring Diagram (Placeholder)
 
 ```text
-HC-SR04              Arduino Uno
---------             -----------
-VCC      ----------> 5V
-GND      ----------> GND
-TRIG     ----------> D9
-ECHO     ----------> D10
+HC-SR04                      Arduino Uno
+--------                     -----------
+VCC                 -------> 5V
+GND                 -------> GND
+TRIG                -------> D9
+ECHO                -------> D10
+
+Green LED circuit             Arduino Uno
+-----------------            -----------
+D2 -> 220Ω resistor -> LED +
+LED -                -------> GND
 ```
+
+### Quick Reassembly Checklist
+
+- Arduino `5V` connected to HC-SR04 `VCC`
+- Arduino `GND` connected to HC-SR04 `GND`
+- Arduino `D9` connected to HC-SR04 `TRIG`
+- Arduino `D10` connected to HC-SR04 `ECHO`
+- Arduino `D2` connected to LED anode (+) through `220Ω` resistor
+- LED cathode (-) connected to Arduino `GND`
+
+### Pre-Power Safety Check (to avoid frying components)
+
+- Unplug USB power before changing any wires
+- Confirm there is no direct `5V` to `GND` short on the breadboard rails
+- Verify LED polarity: anode (+) to resistor/D2, cathode (-) to GND
+- Verify resistor is in series with the LED (not bypassed)
+- Verify HC-SR04 pin labels match exactly: `VCC`, `GND`, `TRIG`, `ECHO`
+- Re-check all `GND` connections are common before powering on
+- Power on, then watch first Serial readings to confirm normal behavior
+
+### First Power-Up Test Sequence (10 seconds)
+
+1. Keep one hand near the USB cable so you can unplug quickly if needed.
+2. Plug in USB power and check that no component gets hot in the first 2–3 seconds.
+3. Open Serial Monitor at `9600` baud and confirm distance values are updating.
+4. Move your hand in front of the sensor:
+  - `> 30 cm` → green LED should turn ON
+  - `<= 30 cm` → green LED should turn OFF
+5. If readings are stuck at `0` or random spikes, power off and re-check `TRIG`/`ECHO` wiring.
 
 Add a real diagram image later at `docs/assets/wiring-diagram.png` and link it here:
 
 ![Wiring Diagram](docs/assets/wiring-diagram.png)
+
+### Printable Quick Card
+
+Use this one-page checklist during teardown/rebuild:
+
+- [Parking Sensor Bench Card](docs/BENCH_CARD.md)
 
 ## Software Setup
 
