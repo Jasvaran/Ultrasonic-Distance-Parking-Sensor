@@ -32,14 +32,12 @@ Current checkpoint:
 
 - Ultrasonic sensor is working.
 - Distance readings are showing correctly in Serial Monitor.
-- Green LED is working.
-- Green LED turns on/off based on distance.
+- Green, yellow, and red LEDs are working.
+- The LEDs switch based on distance zones.
 
 Next step:
 
-- Add yellow LED.
-- Then add red LED.
-- Then add buzzer.
+- Add buzzer.
 - Then organize the code into cleaner functions.
 
 ---
@@ -298,18 +296,17 @@ distance = duration × speed of sound / 2
 
 ---
 
-# Part 2: Adding the Green LED
+# Part 2: Adding the Distance Zones
 
-After confirming the ultrasonic sensor worked, the next step was adding one LED.
-
-The green LED turns on when the object is farther than 30 cm.
+After confirming the ultrasonic sensor worked, the next step was adding LED feedback for three distance zones.
 
 Behavior:
 
-| Distance | Green LED |
+| Distance | Output |
 |---|---|
-| More than 30 cm | ON |
-| 30 cm or less | OFF |
+| More than 30 cm | Green LED on |
+| More than 15 cm and up to 30 cm | Yellow LED on |
+| 15 cm or less | Red LED on |
 
 ---
 
@@ -330,49 +327,43 @@ A resistor is needed to protect the LED from too much current.
 
 ---
 
-## Green LED Wiring
+## LED Wiring
 
-Use Arduino digital pin 2 for the green LED.
+Use one Arduino pin for each LED:
 
-Wire it like this:
+- Green LED → pin 2
+- Yellow LED → pin 3
+- Red LED → pin 4
+
+Each LED should be wired through a resistor in series:
 
 ```text
-Arduino pin 2 → resistor → LED long leg
+Arduino pin 2 → resistor → green LED long leg
+Arduino pin 3 → resistor → yellow LED long leg
+Arduino pin 4 → resistor → red LED long leg
 LED short leg → Arduino GND
-```
-
-Another way to write the same thing:
-
-```text
-D2 → resistor → LED → GND
 ```
 
 The resistor can go before or after the LED as long as it is in series.
 
-Both of these work:
-
-```text
-D2 → resistor → LED → GND
-```
-
-or:
-
-```text
-D2 → LED → resistor → GND
-```
-
 ---
 
-# Sensor + Green LED Code
+# Sensor + Three-LED Code
 
 ```cpp
+#include <Arduino.h>
+
 const int trigPin = 9;
 const int echoPin = 10;
 
-const int greenLed = 2;
+const int greenLED = 2;
+const int yellowLED = 3;
+const int redLED = 4;
 
 long duration;
 float distanceCm;
+
+float getDistance();
 
 void setup() {
   Serial.begin(9600);
@@ -380,7 +371,9 @@ void setup() {
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
 
-  pinMode(greenLed, OUTPUT);
+  pinMode(greenLED, OUTPUT);
+  pinMode(yellowLED, OUTPUT);
+  pinMode(redLED, OUTPUT);
 }
 
 void loop() {
@@ -391,9 +384,17 @@ void loop() {
   Serial.println(" cm");
 
   if (distanceCm > 30) {
-    digitalWrite(greenLed, HIGH);
+    digitalWrite(greenLED, HIGH);
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(redLED, LOW);
+  } else if (distanceCm > 15 && distanceCm <= 30) {
+    digitalWrite(greenLED, LOW);
+    digitalWrite(yellowLED, HIGH);
+    digitalWrite(redLED, LOW);
   } else {
-    digitalWrite(greenLed, LOW);
+    digitalWrite(greenLED, LOW);
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(redLED, HIGH);
   }
 
   delay(200);
@@ -417,31 +418,35 @@ float getDistance() {
 
 ---
 
-# Green LED Code Explanation
+# Distance Zone Code Explanation
 
-## Green LED Pin
+## LED Pin Constants
 
 ```cpp
-const int greenLed = 2;
+const int greenLED = 2;
+const int yellowLED = 3;
+const int redLED = 4;
 ```
 
-This creates a name for Arduino pin 2.
+These create names for the three LED pins.
 
-Now the code can use `greenLed` instead of just the number `2`.
+Now the code can use meaningful names instead of raw pin numbers.
 
 This makes the code easier to read.
 
 ---
 
-## Setting the LED as an Output
+## Setting the LEDs as Outputs
 
 ```cpp
-pinMode(greenLed, OUTPUT);
+pinMode(greenLED, OUTPUT);
+pinMode(yellowLED, OUTPUT);
+pinMode(redLED, OUTPUT);
 ```
 
-This tells the Arduino that pin 2 will send voltage out.
+This tells the Arduino that the LED pins will send voltage out.
 
-Since the Arduino controls the LED, the LED pin must be an output.
+Since the Arduino controls the LEDs, the LED pins must be outputs.
 
 ---
 
@@ -463,9 +468,17 @@ The returned value gets stored in the variable `distanceCm`.
 
 ```cpp
 if (distanceCm > 30) {
-  digitalWrite(greenLed, HIGH);
+  digitalWrite(greenLED, HIGH);
+  digitalWrite(yellowLED, LOW);
+  digitalWrite(redLED, LOW);
+} else if (distanceCm > 15 && distanceCm <= 30) {
+  digitalWrite(greenLED, LOW);
+  digitalWrite(yellowLED, HIGH);
+  digitalWrite(redLED, LOW);
 } else {
-  digitalWrite(greenLed, LOW);
+  digitalWrite(greenLED, LOW);
+  digitalWrite(yellowLED, LOW);
+  digitalWrite(redLED, HIGH);
 }
 ```
 
@@ -473,7 +486,8 @@ Plain English:
 
 ```text
 If the distance is greater than 30 cm, turn the green LED on.
-Otherwise, turn the green LED off.
+If the distance is between 15 cm and 30 cm, turn the yellow LED on.
+If the distance is 15 cm or less, turn the red LED on.
 ```
 
 `HIGH` sends about 5V to the LED pin.
@@ -568,7 +582,7 @@ This checks if the distance is greater than 30.
 ## Arduino Output
 
 ```cpp
-digitalWrite(greenLed, HIGH);
+digitalWrite(greenLED, HIGH);
 ```
 
 This sends voltage from an Arduino output pin.
@@ -596,7 +610,10 @@ Check:
 - Long LED leg faces the Arduino pin side
 - Short LED leg goes toward GND
 - Resistor is in series with the LED
-- Wire is connected to Arduino pin 2
+- Wire is connected to the correct Arduino pin:
+  - green LED on pin 2
+  - yellow LED on pin 3
+  - red LED on pin 4
 - Arduino GND is connected to the breadboard GND rail if using the breadboard
 
 ---
@@ -606,15 +623,9 @@ Check:
 Continue from this point:
 
 1. Keep the ultrasonic sensor wired.
-2. Keep the green LED wired to pin 2.
-3. Add yellow LED to pin 3 with a resistor.
-4. Add red LED to pin 4 with a resistor.
-5. Update the code with three distance zones:
-   - Safe zone
-   - Warning zone
-   - Danger zone
-6. Add the buzzer to pin 5.
-7. Refactor the code into separate functions:
+2. Keep the green, yellow, and red LEDs wired to pins 2, 3, and 4.
+3. Add the buzzer to pin 5.
+4. Refactor the code into separate functions:
    - `safeZone()`
    - `warningZone()`
    - `dangerZone()`

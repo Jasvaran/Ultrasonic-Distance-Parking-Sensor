@@ -3,6 +3,8 @@ const int trigPin = 9;
 const int echoPin = 10;
 
 const int greenLED = 2;
+const int yellowLED = 3;
+const int redLED = 4;
 
 long duration;
 float distanceCm;
@@ -18,7 +20,8 @@ void setup() {
   pinMode(echoPin, INPUT);
 
   pinMode(greenLED, OUTPUT);
-  
+  pinMode(yellowLED, OUTPUT);
+  pinMode(redLED, OUTPUT);
 }
 
 void loop() {
@@ -32,9 +35,21 @@ void loop() {
 
   if (distanceCm > 30) {
     digitalWrite(greenLED, HIGH);
-  } else {
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(redLED, LOW);
+  } 
+  
+  else if (distanceCm > 15 && distanceCm <= 30) {
     digitalWrite(greenLED, LOW);
+    digitalWrite(yellowLED, HIGH);
+    digitalWrite(redLED, LOW);
   }
+  else {
+    digitalWrite(greenLED, LOW);
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(redLED, HIGH);
+  }
+
   
   delay(200);
 

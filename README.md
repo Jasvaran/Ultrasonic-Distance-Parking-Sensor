@@ -2,21 +2,24 @@
 
 A simple Arduino-based ultrasonic parking sensor project using an **HC-SR04** sensor.
 
-Right now, this repository contains the initial sensor test firmware that reads distance and prints values to Serial Monitor. The full parking sensor production features will be added next.
+Right now, this repository contains the ultrasonic distance test firmware plus three LED distance zones. The sensor reads distance, prints values to Serial Monitor, and drives green, yellow, and red LEDs based on range.
 
 ## Current Status
 
 - ✅ Sensor test code is working
 - ✅ Distance is measured in centimeters
-- ✅ Output is printed to Serial Monitor every 500ms
-- ⏳ Production features (alerts, enclosure, tuning, etc.) are planned next
+- ✅ Output is printed to Serial Monitor every 200ms
+- ✅ Green, yellow, and red LED distance zones are implemented
+- ⏳ Buzzer, smoothing, enclosure, and calibration notes are planned next
 
 ## Hardware Used
 
 - Arduino Uno
 - HC-SR04 Ultrasonic Sensor
 - 1x Green LED
-- 1x 220Ω resistor (recommended for LED)
+- 1x Yellow LED
+- 1x Red LED
+- 3x 220Ω resistors (recommended for LEDs)
 - Jumper wires
 - USB cable
 
@@ -27,6 +30,8 @@ Current pin mapping in code:
 - `trigPin` → Arduino digital pin `9`
 - `echoPin` → Arduino digital pin `10`
 - `greenLED` → Arduino digital pin `2`
+- `yellowLED` → Arduino digital pin `3`
+- `redLED` → Arduino digital pin `4`
 
 HC-SR04 wiring:
 
@@ -40,10 +45,21 @@ Green LED wiring (distance indicator):
 - D2 → 220Ω resistor → LED anode (+)
 - LED cathode (-) → GND
 
+Yellow LED wiring (warning zone):
+
+- D3 → 220Ω resistor → LED anode (+)
+- LED cathode (-) → GND
+
+Red LED wiring (stop zone):
+
+- D4 → 220Ω resistor → LED anode (+)
+- LED cathode (-) → GND
+
 Behavior in current code:
 
-- LED turns **ON** when distance is greater than `30 cm`
-- LED turns **OFF** when distance is `30 cm` or less
+- Green LED turns **ON** when distance is greater than `30 cm`
+- Yellow LED turns **ON** when distance is greater than `15 cm` and less than or equal to `30 cm`
+- Red LED turns **ON** when distance is `15 cm` or less
 
 ### Wiring Diagram (Placeholder)
 
@@ -59,6 +75,16 @@ Green LED circuit             Arduino Uno
 -----------------            -----------
 D2 -> 220Ω resistor -> LED +
 LED -                -------> GND
+
+Yellow LED circuit            Arduino Uno
+------------------           -----------
+D3 -> 220Ω resistor -> LED +
+LED -                -------> GND
+
+Red LED circuit               Arduino Uno
+----------------             -----------
+D4 -> 220Ω resistor -> LED +
+LED -                -------> GND
 ```
 
 ### Quick Reassembly Checklist
@@ -68,6 +94,8 @@ LED -                -------> GND
 - Arduino `D9` connected to HC-SR04 `TRIG`
 - Arduino `D10` connected to HC-SR04 `ECHO`
 - Arduino `D2` connected to LED anode (+) through `220Ω` resistor
+- Arduino `D3` connected to LED anode (+) through `220Ω` resistor
+- Arduino `D4` connected to LED anode (+) through `220Ω` resistor
 - LED cathode (-) connected to Arduino `GND`
 
 ### Pre-Power Safety Check (to avoid frying components)
@@ -87,7 +115,8 @@ LED -                -------> GND
 3. Open Serial Monitor at `9600` baud and confirm distance values are updating.
 4. Move your hand in front of the sensor:
   - `> 30 cm` → green LED should turn ON
-  - `<= 30 cm` → green LED should turn OFF
+  - `> 15 cm` and `<= 30 cm` → yellow LED should turn ON
+  - `<= 15 cm` → red LED should turn ON
 5. If readings are stuck at `0` or random spikes, power off and re-check `TRIG`/`ECHO` wiring.
 
 Add a real diagram image later at `docs/assets/wiring-diagram.png` and link it here:
@@ -134,12 +163,18 @@ The firmware in `src/main.cpp`:
 - Converts duration to centimeters using:
   - `distanceCm = duration * 0.0343 / 2`
 - Prints the distance to Serial Monitor
+- Uses three range checks to control the green, yellow, and red LEDs
+
+Range logic:
+
+- `> 30 cm` → green LED on, yellow/red off
+- `> 15 cm` and `<= 30 cm` → yellow LED on, green/red off
+- `<= 15 cm` → red LED on, green/yellow off
 
 ## Roadmap / Next Steps
 
 Planned improvements after repo setup:
 
-- Add threshold-based proximity levels (safe / warning / stop)
 - Add buzzer and/or LED feedback
 - Add basic filtering/smoothing for stable readings
 - Add mounting and enclosure notes
