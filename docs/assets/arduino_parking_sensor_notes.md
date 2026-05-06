@@ -34,11 +34,14 @@ Current checkpoint:
 - Distance readings are showing correctly in Serial Monitor.
 - Green, yellow, and red LEDs are working.
 - The LEDs switch based on distance zones.
+- Buzzer is working and provides audio feedback in danger zone.
+- Code is refactored into clean zone functions.
 
 Next step:
 
-- Add buzzer.
-- Then organize the code into cleaner functions.
+- Add filtering/smoothing for stable readings.
+- Add mounting and enclosure notes.
+- Add calibration/testing notes for real parking scenarios.
 
 ---
 
@@ -618,15 +621,98 @@ Check:
 
 ---
 
+# Part 3: Adding the Buzzer and Refactoring
+
+The buzzer provides audio feedback when the sensor detects an object in the danger zone (≤15 cm).
+
+## Buzzer Basics
+
+A piezo buzzer has two leads:
+- Positive (+) side connects toward the Arduino output pin
+- Negative (-) side connects to GND
+
+## Buzzer Wiring
+
+Use Arduino digital pin 5 for the buzzer.
+
+Wire it like this:
+
+```text
+Arduino pin 5 → Buzzer positive (+)
+Buzzer negative (-) → GND
+```
+
+## Zone Functions
+
+The code is now organized into three zone functions for cleaner logic:
+
+### safeZone()
+- Green LED ON
+- Yellow and red LEDs OFF
+- Buzzer OFF
+- Distance: > 30 cm
+
+### warningZone()
+- Yellow LED ON
+- Green and red LEDs OFF
+- Buzzer OFF
+- Distance: > 15 cm and ≤ 30 cm
+
+### dangerZone()
+- Red LED ON
+- Green and yellow LEDs OFF
+- Buzzer ON with 100ms on/off beep pattern
+- Distance: ≤ 15 cm
+
+## Zone Function Example Code
+
+```cpp
+void safeZone() {
+  digitalWrite(greenLED, HIGH);
+  digitalWrite(yellowLED, LOW);
+  digitalWrite(redLED, LOW);
+  digitalWrite(buzzerPin, LOW);
+}
+
+void warningZone() {
+  digitalWrite(greenLED, LOW);
+  digitalWrite(yellowLED, HIGH);
+  digitalWrite(redLED, LOW);
+  digitalWrite(buzzerPin, LOW);
+}
+
+void dangerZone() {
+  digitalWrite(greenLED, LOW);
+  digitalWrite(yellowLED, LOW);
+  digitalWrite(redLED, HIGH);
+
+  digitalWrite(buzzerPin, HIGH);
+  delay(100);
+  digitalWrite(buzzerPin, LOW);
+  delay(100);
+}
+```
+
+The main `loop()` now simply checks the distance and calls the appropriate zone function:
+
+```cpp
+if (distanceCm > 30) {
+  safeZone();
+} else if (distanceCm > 15 && distanceCm <= 30) {
+  warningZone();
+} else {
+  dangerZone();
+}
+```
+
+---
+
 # Next Steps
 
 Continue from this point:
 
-1. Keep the ultrasonic sensor wired.
-2. Keep the green, yellow, and red LEDs wired to pins 2, 3, and 4.
-3. Add the buzzer to pin 5.
-4. Refactor the code into separate functions:
-   - `safeZone()`
-   - `warningZone()`
-   - `dangerZone()`
-
+1. Keep the ultrasonic sensor, LEDs, and buzzer wired.
+2. Add filtering/smoothing for stable readings.
+3. Add mounting and enclosure notes.
+4. Add calibration/testing notes for real parking scenarios.
+5. Consider adjusting distance thresholds based on real-world testing.

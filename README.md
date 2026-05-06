@@ -10,7 +10,9 @@ Right now, this repository contains the ultrasonic distance test firmware plus t
 - ✅ Distance is measured in centimeters
 - ✅ Output is printed to Serial Monitor every 200ms
 - ✅ Green, yellow, and red LED distance zones are implemented
-- ⏳ Buzzer, smoothing, enclosure, and calibration notes are planned next
+- ✅ Buzzer feedback in danger zone (≤15 cm)
+- ✅ Code refactored into clean zone functions
+- ⏳ Smoothing, enclosure, and calibration notes are planned next
 
 ## Hardware Used
 
@@ -19,7 +21,8 @@ Right now, this repository contains the ultrasonic distance test firmware plus t
 - 1x Green LED
 - 1x Yellow LED
 - 1x Red LED
-- 3x 220Ω resistors (recommended for LEDs)
+- 1x Buzzer (piezo)
+- 4x 220Ω resistors (for LEDs)
 - Jumper wires
 - USB cable
 
@@ -32,6 +35,7 @@ Current pin mapping in code:
 - `greenLED` → Arduino digital pin `2`
 - `yellowLED` → Arduino digital pin `3`
 - `redLED` → Arduino digital pin `4`
+- `buzzerPin` → Arduino digital pin `5`
 
 HC-SR04 wiring:
 
@@ -55,11 +59,17 @@ Red LED wiring (stop zone):
 - D4 → 220Ω resistor → LED anode (+)
 - LED cathode (-) → GND
 
+Buzzer wiring (danger zone alert):
+
+- D5 → Buzzer positive (+)
+- Buzzer negative (-) → GND
+
 Behavior in current code:
 
-- Green LED turns **ON** when distance is greater than `30 cm`
-- Yellow LED turns **ON** when distance is greater than `15 cm` and less than or equal to `30 cm`
-- Red LED turns **ON** when distance is `15 cm` or less
+- Green LED turns **ON** when distance is greater than `30 cm` (safe zone)
+- Yellow LED turns **ON** when distance is greater than `15 cm` and less than or equal to `30 cm` (warning zone)
+- Red LED turns **ON** when distance is `15 cm` or less (danger zone)
+- Buzzer beeps (100ms on/off pattern) when in danger zone
 
 ### Wiring Diagram (Placeholder)
 
